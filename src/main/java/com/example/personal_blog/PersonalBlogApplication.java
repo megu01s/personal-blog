@@ -20,7 +20,27 @@ public class PersonalBlogApplication implements CommandLineRunner {
 	}
     @Override
     public void run(String... args) throws Exception {
-     
+        article art1 = article.builder()
+		.title("Art1")
+		.content("Content1")
+		.author("Author1")
+		.category("Category1")
+		.build();
+		article art2 = article.builder()
+		.title("Art2")
+		.content("Content2")
+		.author("Author2")
+		.category("Category2")
+		.build();
+		article art3 = article.builder()
+		.title("Art3")
+		.content("Content3")
+		.author("Author3")
+		.category("Category3")
+		.build();
+		articleService.save(art1);
+		articleService.save(art2);
+		articleService.save(art3);
 
     }
 
