@@ -9,6 +9,8 @@ public interface articleService {
 
     List<article> findAllByOrderByPublishedDateDesc();
 
+    List<article> findAllArticle();
+
     List<article> findByTitleContainingOrderByPublishedDateDesc(String keyword);
 
     List<article> findByPublishedDateAfter(LocalDateTime date);

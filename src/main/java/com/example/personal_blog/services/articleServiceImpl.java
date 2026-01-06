@@ -64,6 +64,11 @@ public class articleServiceImpl implements articleService {
     public List<article> findByTitleContaining(String keyword) {
         return articleDao.findByTitleContaining(keyword);
     }
+
+    @Override
+    public List<article> findAllArticle() {
+        return articleDao.findAll();
+    }
     
 
 }
