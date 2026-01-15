@@ -1,6 +1,6 @@
 package com.example.personal_blog.services;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class articleServiceImpl implements articleService {
     }
 
     @Override
-    public List<article> findByPublishedDateAfter(LocalDateTime date) {
+    public List<article> findByPublishedDateAfter(LocalDate date) {
         return articleDao.findByPublishedDateAfter(date);
     }
 
@@ -46,8 +46,8 @@ public class articleServiceImpl implements articleService {
     }
 
     @Override
-    public void delete(article article) {
-        articleDao.delete(article);
+    public void deleteById(int id) {
+        articleDao.deleteById(id);
     }
 
     @Override

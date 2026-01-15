@@ -1,6 +1,6 @@
 package com.example.personal_blog.services;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.example.personal_blog.entities.article;
@@ -13,7 +13,7 @@ public interface articleService {
 
     List<article> findByTitleContainingOrderByPublishedDateDesc(String keyword);
 
-    List<article> findByPublishedDateAfter(LocalDateTime date);
+    List<article> findByPublishedDateAfter(LocalDate date);
 
     boolean existsByTitle(String title);
 
@@ -21,12 +21,12 @@ public interface articleService {
 
     article save(article article);
 
-    void delete(article article);
+    void deleteById(int id);
 
     article findById(int id);
 
     article update(article article);
 
     List<article> findByTitleContaining(String keyword);
-    
+
 }

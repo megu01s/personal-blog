@@ -28,14 +28,13 @@ public class AdminController {
     /**
      * ADMIN DASHBOARD - Shows list of articles with edit/delete options
      * URL: http://localhost:8080/admin
-     * 
+     *
      * This is similar to the home page but will have action buttons
      */
     @GetMapping  // Since class has @RequestMapping("/admin"), this handles GET /admin
     public String showDashboard(Model model) {
         // Get all articles
-        List<article> articles = articleService.
-        
+        List<article> articles = articleService.findAllArticle();
         // Add to model
         model.addAttribute("articles", articles);
         
@@ -77,7 +76,7 @@ public class AdminController {
         // Form field names must match Article field names
         
         // Save the article to database
-        articleService.saveArticle(article);
+        articleService.save(article);
         
         // Add a success message to show on the dashboard
         // This message will survive the redirect
@@ -118,7 +117,7 @@ public class AdminController {
      * URL: http://localhost:8080/admin/article/5 (where 5 is article ID)
      */
     @PostMapping("/article/{id}")
-    public String updateArticle(@PathVariable Long id,
+    public String updateArticle(@PathVariable int id,
                             @ModelAttribute article article,
                             RedirectAttributes redirectAttributes) {
         // The article object from the form might not have the ID set
@@ -147,8 +146,7 @@ public class AdminController {
     public String deleteArticle(@PathVariable int id,
             RedirectAttributes redirectAttributes) {
         // Delete the article
-        articleService.delete(id);
-        
+        articleService.deleteById(id);
         // Add success message
         redirectAttributes.addFlashAttribute("successMessage",
                                             "Article deleted successfully!");

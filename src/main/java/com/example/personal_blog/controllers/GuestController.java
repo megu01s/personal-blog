@@ -91,4 +91,16 @@ public class GuestController {
     // public String showAboutPage() {
     //     return "about";  // renders templates/about.html
     // }
+
+
+    /**
+ * LOGIN PAGE - Show the login form
+ * URL: http://localhost:8080/login
+ */
+@GetMapping("/login")
+public String showLoginPage() {
+    // Simply return the login view name
+    // Spring Security will handle the actual authentication
+    return "login";
+}
 }

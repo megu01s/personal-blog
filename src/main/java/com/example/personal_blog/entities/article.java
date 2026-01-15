@@ -5,9 +5,11 @@ import java.time.LocalDate;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -22,6 +24,7 @@ import lombok.ToString;
 
 @Entity
 @Table(name = "article")
+@EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -46,7 +49,7 @@ public class article implements Serializable {
 
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate publicationDate;
+    private LocalDate publishedDate;
     
     @CreatedDate
     private LocalDate createdDate;
