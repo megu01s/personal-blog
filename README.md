@@ -3,6 +3,11 @@
 A minimalist personal blog application built with Spring Boot, featuring file-based article storage using Markdown files.
 If you have any suggestion feel free to let me know!
 
+*I didn't know how to save the article that was edited on the web front on every relaunch. So I took a smart sync mechanism approach to trick the PersonalBlogApplication.java with a logic.
+The fix reconnects orphaned markdown files to the database by creating database records for them on startup, but only when the database is empty. Once articles exist in the database, new articles work normally because they create both the database record AND the file at the same time.
+
+** I'm a bit of a hardware nerd, so the articles on this project comes from various web sources that illustrate the actual state of gaming hardware in 2026. These are examples for my project and have no meaning or rights
+
 **Project Reference:** https://roadmap.sh/projects/personal-blog
 
 ## Features

@@ -41,11 +41,22 @@ public class GuestController {
             // Step 1: Get all articles from the database and files (sorted by date, newest first)
             List<ArticleDTO> articles = articleManagementService.findAllByOrderByPublishedDateDesc();
 
+            System.out.println("DEBUG: Loaded " + articles.size() + " articles");
+            for (ArticleDTO article : articles) {
+                System.out.println("  - Article: " + article.getTitle() + " (ID: " + article.getId() + ", FilePath: " + article.getFilePath() + ")");
+            }
+
             // Step 2: Add the articles to the model with the name "articles"
             // The Thymeleaf template will access this using ${articles}
             model.addAttribute("articles", articles);
         } catch (IOException e) {
+            System.err.println("ERROR loading articles: " + e.getMessage());
+            e.printStackTrace();
             model.addAttribute("errorMessage", "Error loading articles: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("UNEXPECTED ERROR: " + e.getMessage());
+            e.printStackTrace();
+            model.addAttribute("errorMessage", "Unexpected error: " + e.getMessage());
         }
 
         // Step 3: Return the view name
