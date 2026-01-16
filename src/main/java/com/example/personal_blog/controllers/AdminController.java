@@ -1,12 +1,13 @@
 package com.example.personal_blog.controllers;
 
-import com.example.personal_blog.entities.article;
-import com.example.personal_blog.services.articleService;
+import com.example.personal_blog.dto.ArticleDTO;
+import com.example.personal_blog.services.ArticleManagementService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -17,12 +18,12 @@ import java.util.List;
 @RequestMapping("/admin")  // All URLs in this controller start with /admin
 public class AdminController {
 
-    // Inject the ArticleService
-    private final articleService articleService;
+    // Inject the ArticleManagementService
+    private final ArticleManagementService articleManagementService;
 
     // Constructor injection
-    public AdminController(articleService articleService) {
-        this.articleService = articleService;
+    public AdminController(ArticleManagementService articleManagementService) {
+        this.articleManagementService = articleManagementService;
     }
 
     /**
@@ -33,11 +34,15 @@ public class AdminController {
      */
     @GetMapping  // Since class has @RequestMapping("/admin"), this handles GET /admin
     public String showDashboard(Model model) {
-        // Get all articles
-        List<article> articles = articleService.findAllArticle();
-        // Add to model
-        model.addAttribute("articles", articles);
-        
+        try {
+            // Get all articles
+            List<ArticleDTO> articles = articleManagementService.findAllArticles();
+            // Add to model
+            model.addAttribute("articles", articles);
+        } catch (IOException e) {
+            model.addAttribute("errorMessage", "Error loading articles: " + e.getMessage());
+        }
+
         // Return dashboard view
         // Spring looks for templates/admin/dashboard.html
         return "admin/dashboard";
@@ -49,14 +54,14 @@ public class AdminController {
      */
     @GetMapping("/article/new")
     public String showNewArticleForm(Model model) {
-        // Create a new empty Article object
+        // Create a new empty ArticleDTO object
         // This is important for form binding in Thymeleaf
-        article article = new article();
-        
+        ArticleDTO article = new ArticleDTO();
+
         // Add to model with name "article"
         // The form will bind to this object using th:object="${article}"
         model.addAttribute("article", article);
-        
+
         // Return the form view
         // We'll use the same form for both create and edit
         return "admin/article-form";
@@ -70,19 +75,24 @@ public class AdminController {
      * @param redirectAttributes - to pass success message after redirect
      */
     @PostMapping("/article")  // Same path as the form action, but POST method
-    public String createArticle(@ModelAttribute article article,
+    public String createArticle(@ModelAttribute ArticleDTO article,
                                 RedirectAttributes redirectAttributes) {
-        // @ModelAttribute tells Spring to bind form fields to the Article object
-        // Form field names must match Article field names
-        
-        // Save the article to database
-        articleService.save(article);
-        
-        // Add a success message to show on the dashboard
-        // This message will survive the redirect
-        redirectAttributes.addFlashAttribute("successMessage",
-                                            "Article created successfully!");
-        
+        // @ModelAttribute tells Spring to bind form fields to the ArticleDTO object
+        // Form field names must match ArticleDTO field names
+
+        try {
+            // Save the article (creates both database record and file)
+            articleManagementService.save(article);
+
+            // Add a success message to show on the dashboard
+            // This message will survive the redirect
+            redirectAttributes.addFlashAttribute("successMessage",
+                                                "Article created successfully!");
+        } catch (IOException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                                                "Error creating article: " + e.getMessage());
+        }
+
         // Redirect to dashboard after successful creation
         // Using "redirect:" prevents duplicate submission if user refreshes
         return "redirect:/admin";
@@ -94,22 +104,24 @@ public class AdminController {
      */
     @GetMapping("/article/edit/{id}")
     public String showEditArticleForm(@PathVariable int id, Model model) {
-        // Get the existing article from database
-        article article = articleService.findById(id);
-        
-        // Check if article exists
-        if (article == null) {
-            // Could redirect to dashboard with error message
+        try {
+            // Get the existing article from database and file
+            ArticleDTO article = articleManagementService.findById(id);
+
+            // Add article to model
+            // The form will be pre-filled with this article's data
+            model.addAttribute("article", article);
+
+            // Use the same form template as "new article"
+            // The form will detect if article has an ID (edit mode) or not (create mode)
+            return "admin/article-form";
+        } catch (IOException e) {
+            model.addAttribute("errorMessage", "Error loading article: " + e.getMessage());
+            return "redirect:/admin";
+        } catch (RuntimeException e) {
+            // Article not found
             return "redirect:/admin";
         }
-        
-        // Add article to model
-        // The form will be pre-filled with this article's data
-        model.addAttribute("article", article);
-        
-        // Use the same form template as "new article"
-        // The form will detect if article has an ID (edit mode) or not (create mode)
-        return "admin/article-form";
     }
 
     /**
@@ -118,19 +130,24 @@ public class AdminController {
      */
     @PostMapping("/article/{id}")
     public String updateArticle(@PathVariable int id,
-                            @ModelAttribute article article,
+                            @ModelAttribute ArticleDTO article,
                             RedirectAttributes redirectAttributes) {
         // The article object from the form might not have the ID set
         // So we explicitly set it from the path variable
         article.setId(id);
-        
-        // Update the article in database
-        articleService.update(article);
-        
-        // Add success message
-        redirectAttributes.addFlashAttribute("successMessage",
-                                            "Article updated successfully!");
-        
+
+        try {
+            // Update the article (updates both database and file)
+            articleManagementService.update(article);
+
+            // Add success message
+            redirectAttributes.addFlashAttribute("successMessage",
+                                                "Article updated successfully!");
+        } catch (IOException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                                                "Error updating article: " + e.getMessage());
+        }
+
         // Redirect to dashboard
         return "redirect:/admin";
     }
@@ -145,12 +162,17 @@ public class AdminController {
     @GetMapping("/article/delete/{id}")
     public String deleteArticle(@PathVariable int id,
             RedirectAttributes redirectAttributes) {
-        // Delete the article
-        articleService.deleteById(id);
-        // Add success message
-        redirectAttributes.addFlashAttribute("successMessage",
-                                            "Article deleted successfully!");
-        
+        try {
+            // Delete the article (removes both database record and file)
+            articleManagementService.deleteById(id);
+            // Add success message
+            redirectAttributes.addFlashAttribute("successMessage",
+                                                "Article deleted successfully!");
+        } catch (IOException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                                                "Error deleting article: " + e.getMessage());
+        }
+
         // Redirect to dashboard
         return "redirect:/admin";
     }

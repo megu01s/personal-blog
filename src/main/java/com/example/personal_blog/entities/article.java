@@ -41,19 +41,14 @@ public class article implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    private String title;
-    private String content;
-    private String author;
-    private String category;
+    // Path to the markdown file containing article content
+    private String filePath;
+
     private String image;
 
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate publishedDate;
-    
     @CreatedDate
     private LocalDate createdDate;
-    
+
     @LastModifiedDate
     private LocalDate updatedDate;
 

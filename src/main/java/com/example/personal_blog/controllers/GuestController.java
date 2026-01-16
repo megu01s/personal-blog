@@ -1,13 +1,14 @@
 package com.example.personal_blog.controllers;
 
 
-import com.example.personal_blog.entities.article;
-import com.example.personal_blog.services.articleService;
+import com.example.personal_blog.dto.ArticleDTO;
+import com.example.personal_blog.services.ArticleManagementService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -17,14 +18,14 @@ import java.util.List;
 @Controller  // Tells Spring this is a controller that returns views (HTML pages)
 public class GuestController {
 
-    // Inject the ArticleService to access business logic and data
+    // Inject the ArticleManagementService to access business logic and data
     // This is dependency injection - Spring automatically provides the service
-    private final articleService articleService;
+    private final ArticleManagementService articleManagementService;
 
     // Constructor injection (recommended way)
-    // Spring will automatically inject ArticleService when creating this controller
-    public GuestController(articleService articleService) {
-        this.articleService = articleService;
+    // Spring will automatically inject ArticleManagementService when creating this controller
+    public GuestController(ArticleManagementService articleManagementService) {
+        this.articleManagementService = articleManagementService;
     }
 
     /**
@@ -36,13 +37,17 @@ public class GuestController {
      */
     @GetMapping("/")  // This method handles GET requests to the root URL "/"
     public String showHomePage(Model model) {
-        // Step 1: Get all articles from the database (sorted by date, newest first)
-        List<article> articles = articleService.findAllByOrderByPublishedDateDesc();
-        
-        // Step 2: Add the articles to the model with the name "articles"
-        // The Thymeleaf template will access this using ${articles}
-        model.addAttribute("articles", articles);
-        
+        try {
+            // Step 1: Get all articles from the database and files (sorted by date, newest first)
+            List<ArticleDTO> articles = articleManagementService.findAllByOrderByPublishedDateDesc();
+
+            // Step 2: Add the articles to the model with the name "articles"
+            // The Thymeleaf template will access this using ${articles}
+            model.addAttribute("articles", articles);
+        } catch (IOException e) {
+            model.addAttribute("errorMessage", "Error loading articles: " + e.getMessage());
+        }
+
         // Step 3: Return the view name
         // Spring looks for templates/home.html
         return "home";
@@ -60,27 +65,24 @@ public class GuestController {
     public String showArticle(@PathVariable int id, Model model) {
         // @PathVariable tells Spring to extract the {id} from the URL and put it in the 'id' parameter
         // Example: /article/5 → id = 5
-        
-        // Step 1: Get the specific article from database
-        article article = articleService.findById(id);
-        
-        // Step 2: Check if article exists
-        // If article doesn't exist, getArticleById might return null or throw exception
-        // depending on how you implemented your service
-        if (article == null) {
-            // Option 1: Return an error page
+
+        try {
+            // Step 1: Get the specific article from database and file
+            ArticleDTO article = articleManagementService.findById(id);
+
+            // Step 3: Add article to model
+            model.addAttribute("article", article);
+
+            // Step 4: Return view name
+            // Spring looks for templates/article.html
+            return "article";
+        } catch (IOException e) {
+            model.addAttribute("errorMessage", "Error loading article: " + e.getMessage());
             return "error/404";  // You would create templates/error/404.html
-            
-            // Option 2: Throw exception (uncomment below and comment above)
-            // throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found");
+        } catch (RuntimeException e) {
+            // Article not found
+            return "error/404";
         }
-        
-        // Step 3: Add article to model
-        model.addAttribute("article", article);
-        
-        // Step 4: Return view name
-        // Spring looks for templates/article.html
-        return "article";
     }
 
     /**
