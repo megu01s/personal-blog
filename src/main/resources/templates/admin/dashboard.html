@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - My Blog</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary-color: #000000;
+            --beige: #f5f1e8;
+            --text-color: #1a1a1a;
+            --text-light: #7a7a7a;
+            --border-color: #c8c3b8;
+            --accent-gray: #9a9a9a;
+            --success-color: #2d5016;
+            --danger-color: #c41e3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-color);
+            line-height: 1.8;
+            background-color: #ffffff;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: var(--beige);
+            border-bottom: 2px solid var(--primary-color);
+            padding: 1.75rem 0;
+            margin-bottom: 3rem;
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--primary-color) !important;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 0.5rem 1.5rem !important;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        /* Header */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Buttons */
+        .btn-custom {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: transparent;
+            color: var(--primary-color);
+        }
+
+        .btn-sm-custom {
+            padding: 0.5rem 1rem;
+            font-size: 0.7rem;
+        }
+
+        .btn-outline-secondary {
+            background-color: transparent;
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline-danger {
+            background-color: transparent;
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .btn-outline-danger:hover {
+            background-color: var(--danger-color);
+            color: #ffffff;
+        }
+
+        /* Success Message */
+        .alert-success {
+            background-color: #f0f7ed;
+            border: 2px solid var(--success-color);
+            color: var(--success-color);
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        /* Table */
+        .table-container {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        thead {
+            background-color: var(--beige);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        td.content-preview {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-light);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state h3 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .empty-state p {
+            font-weight: 400;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .dashboard-title {
+                font-size: 1.5rem;
+            }
+
+            .table-container {
+                font-size: 0.75rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .actions-cell {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/" th:href="@{/}">My Blog</a>
+            <div class="d-flex gap-3">
+                <a class="nav-link" href="/" th:href="@{/}">Home</a>
+                <a class="nav-link" href="/admin" th:href="@{/admin}">Dashboard</a>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer;">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Article Management</h1>
+            <a href="/admin/article/new" th:href="@{/admin/article/new}" class="btn-custom btn-primary-custom">
+                + New Article
+            </a>
+        </div>
+
+        <!-- Success Message -->
+        <div th:if="${successMessage}" class="alert-success">
+            <span th:text="${successMessage}">Success message</span>
+        </div>
+
+        <!-- Articles Table -->
+        <div class="table-container" th:if="${articles != null and !articles.isEmpty()}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Content Preview</th>
+                        <th>Published</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="article : ${articles}">
+                        <td th:text="${article.id}">#</td>
+                        <td th:text="${article.title}">Article Title</td>
+                        <td th:text="${article.author}">Author</td>
+                        <td th:text="${article.category}">Category</td>
+                        <td class="content-preview" th:text="${article.content}">Content preview...</td>
+                        <td th:text="${#temporals.format(article.publishedDate, 'MMM dd, yyyy')}">Jan 15, 2026</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a th:href="@{/admin/article/edit/{id}(id=${article.id})}"
+                                   class="btn-custom btn-sm-custom btn-outline-secondary">
+                                    Edit
+                                </a>
+                                <a th:href="@{/admin/article/delete/{id}(id=${article.id})}"
+                                   class="btn-custom btn-sm-custom btn-outline-danger"
+                                   onclick="return confirm('Are you sure you want to delete this article?');">
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${articles == null or articles.isEmpty()}">
+            <h3>No Articles Yet</h3>
+            <p>Get started by creating your first article</p>
+            <a href="/admin/article/new" th:href="@{/admin/article/new}" class="btn-custom btn-primary-custom">
+                + Create First Article
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

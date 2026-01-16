@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${article.id != null ? 'Edit Article' : 'New Article'} + ' - My Blog'">Article Form - My Blog</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary-color: #000000;
+            --beige: #f5f1e8;
+            --text-color: #1a1a1a;
+            --text-light: #7a7a7a;
+            --border-color: #c8c3b8;
+            --error-color: #c41e3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-color);
+            line-height: 1.8;
+            background-color: #ffffff;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: var(--beige);
+            border-bottom: 2px solid var(--primary-color);
+            padding: 1.75rem 0;
+            margin-bottom: 0;
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--primary-color) !important;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        /* Main Container */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        /* Back Link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 3rem;
+            margin-top: 2rem;
+            transition: opacity 0.3s ease;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .back-link:hover {
+            opacity: 0.7;
+        }
+
+        .back-link svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Header */
+        .form-header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--border-color);
+            background-color: #ffffff;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea {
+            min-height: 300px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        /* Hidden Input */
+        input[type="hidden"] {
+            display: none;
+        }
+
+        /* Error Messages */
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* Button Group */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border-color);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.9rem 2rem;
+            border: 2px solid;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: transparent;
+            color: var(--primary-color);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 0 1.5rem 3rem;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/" th:href="@{/}">My Blog</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="form-container">
+        <!-- Back Button -->
+        <a href="/admin" th:href="@{/admin}" class="back-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back
+        </a>
+
+        <!-- Header -->
+        <div class="form-header">
+            <h1 class="form-title" th:text="${article.id != null ? 'Edit Article' : 'New Article'}">Article Form</h1>
+        </div>
+
+        <!-- Form -->
+        <form th:action="${article.id != null ? '/admin/article/' + article.id : '/admin/article'}"
+              th:object="${article}"
+              method="post">
+
+            <!-- Hidden ID Field (for edit mode) -->
+            <input type="hidden" th:field="*{id}" th:if="${article.id != null}" />
+
+            <!-- Title Field -->
+            <div class="form-group">
+                <label for="title">Title *</label>
+                <input type="text"
+                       id="title"
+                       th:field="*{title}"
+                       placeholder="Enter article title"
+                       required />
+                <div class="error-message" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">
+                    Title error
+                </div>
+            </div>
+
+            <!-- Author Field -->
+            <div class="form-group">
+                <label for="author">Author *</label>
+                <input type="text"
+                       id="author"
+                       th:field="*{author}"
+                       placeholder="Enter author name"
+                       required />
+                <div class="error-message" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">
+                    Author error
+                </div>
+            </div>
+
+            <!-- Category Field -->
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <input type="text"
+                       id="category"
+                       th:field="*{category}"
+                       placeholder="e.g., Technology, Design, Development"
+                       required />
+                <div class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">
+                    Category error
+                </div>
+            </div>
+
+            <!-- Content Field -->
+            <div class="form-group">
+                <label for="content">Content *</label>
+                <textarea id="content"
+                          th:field="*{content}"
+                          placeholder="Write your article content here..."
+                          required></textarea>
+                <div class="error-message" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">
+                    Content error
+                </div>
+            </div>
+
+            <!-- Published Date Field -->
+            <div class="form-group">
+                <label for="publishedDate">Published Date *</label>
+                <input type="date"
+                       id="publishedDate"
+                       th:field="*{publishedDate}"
+                       required />
+                <p class="helper-text">Select the publication date for this article</p>
+                <div class="error-message" th:if="${#fields.hasErrors('publishedDate')}" th:errors="*{publishedDate}">
+                    Published date error
+                </div>
+            </div>
+
+            <!-- Button Group -->
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary"
+                        th:text="${article.id != null ? 'Update Article' : 'Create Article'}">
+                    Submit
+                </button>
+                <a href="/admin" th:href="@{/admin}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
